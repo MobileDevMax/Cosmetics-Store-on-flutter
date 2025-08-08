@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CosmeticStoreApp());
+
+class CosmeticStoreApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Cosmetics Store',
+      theme: ThemeData(
+        primarySwatch: Colors.pink,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _selectedIndex = 0;
+
+  static List<Widget> _pages = <Widget>[
+    ShopPage(),
+    RecommendationsPage(),
+    VirtualTryOnPage(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Cosmetics Store'),
+      ),
+      body: _pages.elementAt(_selectedIndex),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.store),
+            label: 'Shop',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.thumb_up),
+            label: 'Recommendations',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.camera_alt),
+            label: 'Try On',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.pink,
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+class ShopPage extends StatelessWidget {
+  final List<Map<String, String>> products = [
+    {'name': 'Lipstick', 'image': 'https://via.placeholder.com/150?text=Lipstick'},
+    {'name': 'Mascara', 'image': 'https://via.placeholder.com/150?text=Mascara'},
+    {'name': 'Foundation', 'image': 'https://via.placeholder.com/150?text=Foundation'},
+    {'name': 'Eyeshadow Palette', 'image': 'https://via.placeholder.com/150?text=Eyeshadow'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: EdgeInsets.all(10),
+      itemCount: products.length,
+      gridDelegate:
+          SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.75),
+      itemBuilder: (context, index) {
+        final product = products[index];
+        return Card(
+          elevation: 4,
+          child: Column(
+            children: [
+              Image.network(product['image']!, height: 100, fit: BoxFit.cover),
+              SizedBox(height: 8),
+              Text(product['name']!, style: TextStyle(fontSize: 16)),
+              SizedBox(height: 8),
+              ElevatedButton(
+                onPressed: () {},
+                child: Text('Buy'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class RecommendationsPage extends StatelessWidget {
+  final List<String> recommendations = [
+    "Try our new lip gloss!",
+    "We recommend foundation for glowing skin.",
+    "Check out eyeshadow palettes for bold looks.",
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: EdgeInsets.all(10),
+      itemCount: recommendations.length,
+      itemBuilder: (context, index) {
+        return Card(
+          margin: EdgeInsets.symmetric(vertical:5),
+          child: ListTile(
+            leading: Icon(Icons.thumb_up, color: Colors.pink),
+            title: Text(recommendations[index]),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class VirtualTryOnPage extends StatefulWidget {
+  @override
+  _VirtualTryOnPageState createState() => _VirtualTryOnPageState();
+}
+
+class _VirtualTryOnPageState extends State<VirtualTryOnPage> {
+  
+  
+  String? selectedMakeup;
+
+  final List<Map<String, String>> makeupOptions = [
+    {'name': 'Red Lipstick', 'image': 'https://via.placeholder.com/300x400?text=Red+Lipstick'},
+    {'name': 'Nude Eyeshadow', 'image': 'https://via.placeholder.com/300x400?text=Nude+Eyeshadow'},
+    {'name': 'Bright Blush', 'image': 'https://via.placeholder.com/300x400?text=Bright+Blush'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children:[
+        Expanded(
+          child:
+            Center(child:
+              selectedMakeup == null 
+                ? Text('Select makeup to try on virtually') 
+                : Image.network(selectedMakeup!)
+            ),
+        ),
+        Container(
+          height:120,
+          child:
+            ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: makeupOptions.length,
+              itemBuilder:(context,index){
+                final option = makeupOptions[index];
+                return GestureDetector(
+                  onTap: (){
+                    setState(() {
+                      selectedMakeup = option['image'];
+                    });
+                  },
+                  child:
+                    Container(
+                      width :100,
+                      margin : EdgeInsets.all(8),
+                      decoration : BoxDecoration(border : Border.all(color : Colors.pink)),
+                      child:
+                        Column(
+                          children:[
+                            Image.network(option['image']!, height :80, fit : BoxFit.cover),
+                            SizedBox(height :4),
+                            Text(option['name']! , style : TextStyle(fontSize :12))
+                          ],
+                        )
+                    )
+                );
+              }
+            )
+        )
+      ],
+    );
+  }
+}
